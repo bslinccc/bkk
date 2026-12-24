@@ -486,7 +486,7 @@ html{background-color:#e9ece4}button,input,select,textarea,summary{color:var(--i
   new IntersectionObserver(e=>{if(root.dataset.view!=='music')return;const s=e[e.length-1].isIntersecting;if(s===!!seen)return;if(!s&&!w.classList.contains('fl'))w.dataset.h=w.offsetHeight;seen=s;place()},{rootMargin:'-60px 0px 0px'}).observe(w);
   const fail=()=>{if(ok||dead)return;dead=1;$('yt').innerHTML='<p style="margin:0;padding:24px 18px;color:#fff;font-size:15px;line-height:1.7">這裡沒辦法直接播，點歌會到 YouTube 聽。</p>';say('點歌會打開 YouTube')};
   const init=()=>{if(load)return;load=1;
-    window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:S[0].dataset.y,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+    window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('yt',{host:'https://www.youtube.com',width:'100%',height:'100%',videoId:S[0].dataset.y,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
       onReady:()=>{if(dead)return;ok=1;if(on)go(cur)},
       onStateChange:e=>{const s=e.data;clearTimeout(calm);if(s===1){clearTimeout(wait);bad=0;if(!on){on=1;mark();place()}run(true);say('♪ '+name())}else if(s===2)calm=setTimeout(()=>run(false),500);else if(s===0)step(1)},
       onError:()=>{S[cur].classList.add('bad');clearTimeout(wait);if(++bad<4)step(1);else{run(false);say('這幾首現在播不了，換一首試試')}}}})};
@@ -494,7 +494,7 @@ html{background-color:#e9ece4}button,input,select,textarea,summary{color:var(--i
   const mark=()=>S.forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   const go=n=>{cur=(n+S.length)%S.length;mark();
     if(dead){open('https://www.youtube.com/watch?v='+S[cur].dataset.y,'_blank','noopener');return}
-    on=1;run(true);say('♪ '+name());if(ok){if(cur===0&&P.getPlayerState()===5)P.playVideo();else P.loadVideoById(S[cur].dataset.y);clearTimeout(wait);wait=setTimeout(()=>say('有廣告就等一下或按略過；沒動靜就按影片上的播放鍵'),4500)}else init();place()};
+    on=1;run(true);say('♪ '+name());if(ok){if(cur===0&&P.getPlayerState()===5)P.playVideo();else P.loadVideoById(S[cur].dataset.y);clearTimeout(wait);wait=setTimeout(()=>{say('載入中，等幾秒…');wait=setTimeout(()=>say('有廣告就等一下或按略過；沒動靜就按影片上的播放鍵'),6000)},1500)}else init();place()};
   const step=d=>{go(cur+d);const g=G.indexOf(S[cur].closest('.ms'));if(S[cur].offsetParent===null&&cur-S.indexOf(G[g].querySelector('.sg'))>19)G[g].classList.remove('cut');if(!G[g].classList.contains('on'))tab(g)};
   S.forEach((b,i)=>b.onclick=()=>{bad=0;go(i)});
   document.querySelectorAll('.mall').forEach(b=>b.onclick=()=>b.parentNode.classList.remove('cut'));
