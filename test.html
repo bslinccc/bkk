@@ -383,7 +383,7 @@ header .hd,header .w:not(.hero),.vh1{position:relative;isolation:isolate}header 
 @media(hover:hover){.sg:hover{background:var(--soft)}}
 @media(max-width:899px){body.fl{padding-bottom:calc(350px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:900px){[data-view="music"] .mus{display:grid;grid-template-columns:400px 1fr;column-gap:32px;align-items:start}.mh{grid-column:1/-1}[data-view="music"] .mbw{position:sticky;top:92px}.mbv{height:225px}.ml{padding-top:0}.mbw.fl .mb{right:20px;bottom:20px;width:320px}}
-@media(prefers-reduced-motion:no-preference){.mb.run .mbn span{padding-left:100%;animation:mq 11s linear infinite}}
+@media(prefers-reduced-motion:no-preference){.mb.run .mbn span,.mb.ad .mbn span{padding-left:100%;animation:mq 11s linear infinite}}
 @keyframes mq{to{transform:translateX(-100%)}}
 html{background-color:#e9ece4}button,input,select,textarea,summary{color:var(--ink)}
 @media print{.site,.tiles,.mbw{display:none}html{background:#fff}.js .cat{display:block}}
@@ -486,18 +486,18 @@ html{background-color:#e9ece4}button,input,select,textarea,summary{color:var(--i
   const init=()=>{if(load)return;load=1;
     window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',videoId:S[0].dataset.y,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
       onReady:()=>{if(dead)return;ok=1;if(on)go(cur)},
-      onStateChange:e=>{const s=e.data;mb.classList.toggle('run',s===1);$('mg').setAttribute('aria-label',s===1?'暫停':'播放');if(s===1){clearTimeout(wait);bad=0;if(!on){on=1;mark()}say('♪ 正在播放：'+name())}if(s===2)say('先停一下：'+name());if(s===0)step(1)},
+      onStateChange:e=>{const s=e.data;mb.classList.toggle('run',s===1);if(s===1||s===2)mb.classList.remove('ad');$('mg').setAttribute('aria-label',s===1?'暫停':'播放');if(s===1){clearTimeout(wait);bad=0;if(!on){on=1;mark()}say('♪ 正在播放：'+name())}if(s===2)say('先停一下：'+name());if(s===0)step(1)},
       onError:()=>{S[cur].classList.add('bad');clearTimeout(wait);if(++bad<4)step(1);else say('這幾首現在播不了，換一首試試')}}})};
     const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.head.append(s);setTimeout(fail,9000)};
   const mark=()=>S.forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   const go=n=>{cur=(n+S.length)%S.length;mark();
     if(dead){open('https://www.youtube.com/watch?v='+S[cur].dataset.y,'_blank','noopener');return}
-    on=1;say('準備播放：'+name());if(ok){P.loadVideoById(S[cur].dataset.y);clearTimeout(wait);wait=setTimeout(()=>say('點一下影片就會播'),3500)}else init();place()};
+    on=1;say('準備播放：'+name());if(ok){P.loadVideoById(S[cur].dataset.y);clearTimeout(wait);wait=setTimeout(()=>(mb.classList.add('ad'),0)||say('有廣告就等一下或按略過；沒動靜就按影片上的播放鍵'),3500)}else init();place()};
   const step=d=>{go(cur+d);const g=G.indexOf(S[cur].closest('.ms'));if(!G[g].classList.contains('on'))tab(g)};
   S.forEach((b,i)=>b.onclick=()=>{bad=0;go(i)});
   $('mp').onclick=()=>step(-1);$('mx').onclick=()=>step(1);
-  $('mg').onclick=()=>{if(ok&&on&&P.getPlayerState()===1)P.pauseVideo();else if(ok&&on&&P.getPlayerState()===2)P.playVideo();else go(cur)};
-  $('mbx').onclick=()=>{on=0;clearTimeout(wait);if(ok)P.stopVideo();mb.classList.remove('run');S.forEach(b=>b.removeAttribute('aria-current'));say('點一首歌，或按播放');place()};
+  $('mg').onclick=()=>{if(ok&&on&&P.getPlayerState()===1)P.pauseVideo();else if(ok&&on)P.playVideo();else go(cur)};
+  $('mbx').onclick=()=>{on=0;clearTimeout(wait);if(ok)P.stopVideo();mb.classList.remove('run','ad');S.forEach(b=>b.removeAttribute('aria-current'));say('點一首歌，或按播放');place()};
   const view=()=>{if(root.dataset.view==='music'){seen=1;init()}place()};
   addEventListener('hashchange',view);view();
 })();
